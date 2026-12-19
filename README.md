@@ -1,8 +1,20 @@
 # Audora
 
+[![CI](https://img.shields.io/github/actions/workflow/status/Pranjil-Singh/audora/ci.yml?branch=main&label=CI)](https://github.com/Pranjil-Singh/audora/actions/workflows/ci.yml)
+[![Docker Hub](https://img.shields.io/docker/v/<dockerhub-username>/audora?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/pranjils64/audora)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/github/license/Pranjil-Singh/audora)](LICENSE)
+
 **Audora** is an open-source, CPU-first Python studio that converts novels and stories (`.txt` and `.epub`) into multi-voice AI audiobooks complete with background ambience, sound effects (SFX), and mastered audio — built around an editable intermediate `project.json` script.
 
 ---
+
+##demo
+![Audora Studio UI](docs/studio_screenshot.png)
+
+https://github.com/user-attachments/assets/fd23837a-3fbe-4fe1-aa6b-db26bdd7fb31
+
+
 
 ## Key Engineering Highlights
 
