@@ -1,7 +1,7 @@
 # Audora
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Pranjil-Singh/audora/ci.yml?branch=main&label=CI)](https://github.com/Pranjil-Singh/audora/actions/workflows/ci.yml)
-[![Docker Hub](https://img.shields.io/docker/v/<dockerhub-username>/audora?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/pranjils64/audora)
+[![Docker Hub](https://img.shields.io/docker/v/pranjils64/audora?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/pranjils64/audora)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/github/license/Pranjil-Singh/audora)](LICENSE)
 
