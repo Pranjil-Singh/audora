@@ -19,6 +19,9 @@ dependencies = [
     "kokoro-onnx",
     "soundfile",
     "numpy",
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
 ]
 
 [tool.setuptools.packages.find]

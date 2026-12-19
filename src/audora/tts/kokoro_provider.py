@@ -40,6 +40,36 @@ _LANGUAGE_PREFIX_MAP: dict[str, str] = {
     "b": "en-gb",
 }
 
+_BUILTIN_ENGLISH_VOICE_IDS: tuple[str, ...] = (
+    "af_alloy",
+    "af_aoede",
+    "af_bella",
+    "af_heart",
+    "af_jessica",
+    "af_kore",
+    "af_nicole",
+    "af_nova",
+    "af_river",
+    "af_sarah",
+    "af_sky",
+    "am_adam",
+    "am_echo",
+    "am_eric",
+    "am_fenrir",
+    "am_liam",
+    "am_michael",
+    "am_onyx",
+    "am_puck",
+    "bf_alice",
+    "bf_emma",
+    "bf_isabella",
+    "bf_lily",
+    "bm_daniel",
+    "bm_fable",
+    "bm_george",
+    "bm_lewis",
+)
+
 
 def _download_file(url: str, destination: Path) -> None:
     """Stream a file download to a temporary path and rename atomically on completion."""
@@ -122,9 +152,15 @@ class KokoroONNXProvider(TTSProvider):
         return self._kokoro
 
     def list_voices(self) -> list[TTSVoiceInfo]:
-        kokoro = self._ensure_loaded()
+        if self._kokoro is not None or (
+            self.model_path.is_file() and self.voices_path.is_file()
+        ):
+            voice_ids = sorted(self._ensure_loaded().get_voices())
+        else:
+            voice_ids = list(_BUILTIN_ENGLISH_VOICE_IDS)
+
         voices: list[TTSVoiceInfo] = []
-        for voice_id in sorted(kokoro.get_voices()):
+        for voice_id in voice_ids:
             info = _voice_info_from_id(voice_id)
             if info is not None:
                 voices.append(info)
