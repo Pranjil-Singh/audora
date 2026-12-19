@@ -127,6 +127,25 @@ def api_client(
         app.dependency_overrides.clear()
 
 
+def test_studio_static_frontend_served(
+    api_client: tuple[TestClient, MockWebTTSProvider],
+) -> None:
+    client, _ = api_client
+
+    index_resp = client.get("/")
+    assert index_resp.status_code == 200
+    assert "text/html" in index_resp.headers["content-type"]
+    assert "Audora Studio" in index_resp.text
+
+    js_resp = client.get("/static/app.js")
+    assert js_resp.status_code == 200
+    assert "/api/projects" in js_resp.text
+
+    css_resp = client.get("/static/styles.css")
+    assert css_resp.status_code == 200
+    assert "--bg-root" in css_resp.text
+
+
 def test_health_and_voices(api_client: tuple[TestClient, MockWebTTSProvider]) -> None:
     client, _ = api_client
 

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audora Studio — Multi-Voice AI Audiobook Creator</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <h1>Audora Studio</h1>
+          <p class="brand-sub">AI Audiobook Workbench</p>
+        </div>
+      </div>
+
+      <section class="panel import-panel">
+        <h2>Import Book</h2>
+        <form id="import-form" class="import-form">
+          <label class="field">
+            <span>Book File (.txt or .epub)</span>
+            <input id="import-file" type="file" accept=".txt,.epub" required />
+          </label>
+          <label class="field">
+            <span>Project Name (optional)</span>
+            <input id="import-name" type="text" placeholder="e.g. sherlock-ch1" />
+          </label>
+          <button id="import-btn" type="submit" class="btn btn-primary btn-full">
+            <span class="btn-label">Import &amp; Analyze</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+          <p id="import-status" class="muted-note hidden">Analyzing chapters with LLM...</p>
+        </form>
+      </section>
+
+      <section class="panel projects-panel">
+        <div class="panel-header">
+          <h2>Projects</h2>
+          <button id="refresh-projects-btn" type="button" class="btn btn-ghost btn-xs">Refresh</button>
+        </div>
+        <div id="projects-list" class="projects-list">
+          <p class="empty-hint">Loading projects...</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div id="empty-state" class="empty-workspace">
+        <div class="empty-card">
+          <h2>Welcome to Audora Studio</h2>
+          <p>
+            Select a project from the sidebar or import a <code>.txt</code> / <code>.epub</code> book
+            to edit character voices, dialogue pacing, and ambient soundscapes.
+          </p>
+        </div>
+      </div>
+
+      <div id="project-workspace" class="project-workspace hidden">
+        <!-- Workspace Top Header -->
+        <header class="workspace-header">
+          <div class="header-meta">
+            <div class="meta-inputs">
+              <label class="inline-field title-field">
+                <span>Project Title</span>
+                <input id="project-title" type="text" />
+              </label>
+              <label class="inline-field author-field">
+                <span>Author</span>
+                <input id="project-author" type="text" />
+              </label>
+              <label class="inline-field chapter-field">
+                <span>Chapter</span>
+                <select id="chapter-select"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <span id="dirty-badge" class="status-badge saved">Saved</span>
+            <button id="save-btn" type="button" class="btn btn-secondary">
+              Save Changes
+            </button>
+            <button id="render-btn" type="button" class="btn btn-primary">
+              <span class="btn-label">Render Audiobook</span>
+              <span class="spinner hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <div id="render-status-bar" class="render-status-bar hidden">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="render-status-text">Synthesizing voices and mixing chapters with FFmpeg...</span>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <nav class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="cast" role="tab">
+            Cast &amp; Voices <span id="cast-count" class="count-pill">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="script" role="tab">
+            Script Editor <span id="lines-count" class="count-pill">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="soundscape" role="tab">
+            Soundscape <span id="cues-count" class="count-pill">0</span>
+          </button>
+        </nav>
+
+        <!-- Tab 1: Cast & Voices -->
+        <section id="tab-cast" class="tab-panel active">
+          <div class="tab-toolbar">
+            <div>
+              <h3>Character Cast &amp; Voice Assignments</h3>
+              <p class="muted-note">Tune Kokoro voices, speaking rate, and personality notes per speaker.</p>
+            </div>
+            <button id="add-character-btn" type="button" class="btn btn-secondary">+ Add Character</button>
+          </div>
+
+          <form id="new-character-form" class="card inline-create-card hidden">
+            <h4>New Character</h4>
+            <div class="form-grid-4">
+              <label class="field">
+                <span>ID (snake_case)</span>
+                <input id="new-char-id" type="text" placeholder="e.g. john_openshaw" required />
+              </label>
+              <label class="field">
+                <span>Display Name</span>
+                <input id="new-char-name" type="text" placeholder="e.g. John Openshaw" required />
+              </label>
+              <label class="field">
+                <span>Gender</span>
+                <input id="new-char-gender" type="text" value="male" />
+              </label>
+              <label class="field">
+                <span>Age Range</span>
+                <input id="new-char-age" type="text" value="adult" />
+              </label>
+            </div>
+            <div class="inline-create-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Create Character</button>
+              <button id="cancel-new-char-btn" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </form>
+
+          <div id="cast-grid" class="cast-grid"></div>
+        </section>
+
+        <!-- Tab 2: Script Editor -->
+        <section id="tab-script" class="tab-panel hidden">
+          <div class="tab-toolbar">
+            <div>
+              <h3>Chapter Script &amp; Delivery</h3>
+              <p class="muted-note">Edit speaker attribution, emotion tags, pauses, or wording and preview any line.</p>
+            </div>
+          </div>
+          <datalist id="emotion-presets">
+            <option value="neutral"></option>
+            <option value="somber"></option>
+            <option value="curious"></option>
+            <option value="tense"></option>
+            <option value="whispered"></option>
+            <option value="firm"></option>
+            <option value="anxious"></option>
+            <option value="warm"></option>
+            <option value="thoughtful"></option>
+            <option value="excited"></option>
+          </datalist>
+          <div id="script-list" class="script-list"></div>
+        </section>
+
+        <!-- Tab 3: Soundscape -->
+        <section id="tab-soundscape" class="tab-panel hidden">
+          <div class="tab-toolbar">
+            <div>
+              <h3>Ambience, SFX &amp; Music Cues</h3>
+              <p class="muted-note">Attach continuous background beds (auto-ducked under speech) or timed one-shot SFX.</p>
+            </div>
+            <button id="add-cue-btn" type="button" class="btn btn-secondary">+ Add Cue</button>
+          </div>
+          <div id="cues-list" class="cues-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Player Bar -->
+  <footer id="bottom-player" class="bottom-player hidden">
+    <div class="player-info">
+      <span class="player-badge">Mastered Audiobook</span>
+      <strong id="player-title">Audiobook</strong>
+    </div>
+    <audio id="audiobook-audio" controls preload="none"></audio>
+    <div class="player-actions">
+      <a id="download-mp3-link" class="btn btn-secondary btn-sm" download="audiobook.mp3">
+        Download MP3
+      </a>
+    </div>
+  </footer>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

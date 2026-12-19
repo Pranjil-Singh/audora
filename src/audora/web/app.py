@@ -8,6 +8,7 @@ from typing import Any, Optional
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from audora.analysis import get_llm_provider
 from audora.analysis.analyzer import analyze_book
@@ -40,10 +41,22 @@ from audora.web.service import (
 
 _ALLOWED_BOOK_EXTENSIONS = {".txt", ".epub"}
 _ALLOWED_CUE_AUDIO_EXTENSIONS = {".wav", ".mp3", ".ogg"}
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 load_dotenv()
 
 app = FastAPI(title="Audora API", version="0.1.0")
+if _STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def serve_studio_index() -> FileResponse:
+    """Serve the Audora Web Studio single-page interface."""
+    index_path = _STATIC_DIR / "index.html"
+    if not index_path.is_file():
+        raise HTTPException(status_code=404, detail="Studio UI index.html not found.")
+    return FileResponse(index_path, media_type="text/html")
 
 
 def get_llm_dep() -> LLMProvider:
