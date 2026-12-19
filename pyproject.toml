@@ -16,6 +16,9 @@ dependencies = [
     "google-genai",
     "python-dotenv",
     "httpx",
+    "kokoro-onnx",
+    "soundfile",
+    "numpy",
 ]
 
 [tool.setuptools.packages.find]
