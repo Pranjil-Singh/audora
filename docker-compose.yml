@@ -1,0 +1,50 @@
+services:
+  audora-cpu:
+    build: .
+    profiles: ["cpu"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./models:/app/models
+      - ./projects:/app/projects
+      - ./cache:/app/cache
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["gpu"]
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  audora-gpu:
+    build: .
+    profiles: ["gpu"]
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LLM_PROVIDER=ollama
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - ./models:/app/models
+      - ./projects:/app/projects
+      - ./cache:/app/cache
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
