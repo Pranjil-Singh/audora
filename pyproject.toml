@@ -13,6 +13,9 @@ dependencies = [
     "pytest",
     "ebooklib",
     "beautifulsoup4",
+    "google-genai",
+    "python-dotenv",
+    "httpx",
 ]
 
 [tool.setuptools.packages.find]
