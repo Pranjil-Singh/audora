@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audora"
+version = "0.1.0"
+description = "Open-source multi-voice AI audiobook generator with background ambience and SFX."
+readme = "ARCHITECTURE.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
