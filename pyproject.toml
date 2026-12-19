@@ -11,6 +11,8 @@ requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.0",
     "pytest",
+    "ebooklib",
+    "beautifulsoup4",
 ]
 
 [tool.setuptools.packages.find]
